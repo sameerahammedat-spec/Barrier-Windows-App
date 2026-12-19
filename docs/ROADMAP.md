@@ -32,7 +32,7 @@
 
 ## Phase 4 — Windows application enforcement
 
-- [ ] Evaluate Windows edition and management requirements.
+- [x] Add read-only AppLocker readiness diagnostics (Windows version, current account elevation, AppIDSvc query and effective-policy query).\n- [ ] Validate diagnostics on a physical Windows 11 Pro device.\n- [ ] Evaluate Windows edition and management requirements.
 - [ ] Prototype supported application-control policy integration.
 - [ ] Define administrator consent and rollback.
 - [ ] Ensure critical Windows and recovery applications remain accessible.
