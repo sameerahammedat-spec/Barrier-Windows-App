@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+.vs/
+.vscode/
+TestResults/
+*.user
+*.suo
+
+# Local runtime data
+active-session.json
+*.session.tmp
+
+# Signing material and secrets
+*.pfx
+*.p12
+*.snk
+*.keystore
+.env
+.env.*
+
+# OS noise
+.DS_Store
+Thumbs.db
