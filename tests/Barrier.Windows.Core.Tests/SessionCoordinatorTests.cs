@@ -1,3 +1,4 @@
+using Xunit;
 using Barrier.Windows.Core.Models;
 using Barrier.Windows.Core.Services;
 
