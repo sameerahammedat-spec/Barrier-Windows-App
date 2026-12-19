@@ -140,7 +140,8 @@ public partial class MainWindow : Window
 
     private void RenderSession()
     {
-        var isActive = _activeSession is { Status: SessionStatus.Active } session &&
+        var session = _activeSession;
+        var isActive = session is { Status: SessionStatus.Active } &&
                        session.EndsAtUtc > DateTimeOffset.UtcNow;
 
         StartButton.IsEnabled = !isActive;
@@ -149,9 +150,9 @@ public partial class MainWindow : Window
         DurationBox.IsReadOnly = isActive;
         LaunchAllowedButton.IsEnabled = isActive;
 
-        if (isActive)
+        if (isActive && session is not null)
         {
-            var remaining = session!.RemainingAt(DateTimeOffset.UtcNow);
+            var remaining = session.RemainingAt(DateTimeOffset.UtcNow);
             SessionStatusText.Text =
                 $"STRICT SESSION ACTIVE\nEnds: {session.EndsAtUtc.ToLocalTime():f}\nApps: {session.AllowedApplicationPaths.Count}\nWebsites: {session.AllowedWebsiteDomains.Count}\n\nThe session configuration is locked in this app.";
             SessionCountdownText.Text =
