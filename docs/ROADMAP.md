@@ -1,6 +1,6 @@
 # Barrier Windows roadmap
 
-## Phase 1 — foundation (current branch)
+## Phase 1 — foundation
 
 - [x] Create independent .NET/WPF solution.
 - [x] Create platform-neutral session model.
@@ -9,7 +9,6 @@
 - [x] Add boundary-aware website domain matching.
 - [x] Add basic app executable selection and allowlist launcher UI.
 - [x] Add unit tests and Windows CI workflow.
-- [ ] Run and verify CI on GitHub.
 - [ ] Validate build on a physical Windows 11 device.
 
 ## Phase 2 — application discovery and durable state
@@ -17,8 +16,9 @@
 - [ ] Discover installed applications from Start Menu shortcuts and registered uninstall entries.
 - [ ] Show display names, icons, publisher and executable paths.
 - [ ] Add duplicate/path canonicalization and executable identity validation.
-- [ ] Add app-data schema versioning and migration.
+- [x] Add app-data schema versioning and migration from the foundation JSON format.
 - [ ] Protect state using restrictive ACLs and integrity checks.
+- [x] Preserve unreadable and unsupported-version state for explicit recovery; do not silently discard it.
 - [ ] Add crash/restart recovery and state-corruption diagnostics.
 - [ ] Add countdown/status refresh and completed-session UX.
 
@@ -67,4 +67,4 @@
 
 ## Current release statement
 
-Phase 1 is a development foundation only. It is not a strict-lockdown product and must not be marketed as preventing Windows account sign-out, application termination, uninstall or alternate-browser use.
+The current branch is still a development foundation. It is not a strict-lockdown product and must not be marketed as preventing Windows account sign-out, application termination, uninstall or alternate-browser use. Session JSON schema versioning is not a substitute for ACLs, cryptographic integrity protection or OS-level enforcement.
