@@ -5,16 +5,49 @@ namespace Barrier.Windows.Core.Services;
 
 public sealed class SessionCoordinator
 {
+    private const int CurrentSchemaVersion = 1;
     private readonly string _stateFile;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    private sealed record PersistedSessionState(int SchemaVersion, FocusSession Session);
 
     public SessionCoordinator(string stateFile) => _stateFile = stateFile;
 
     public FocusSession? Load()
     {
         if (!File.Exists(_stateFile)) return null;
-        try { return JsonSerializer.Deserialize<FocusSession>(File.ReadAllText(_stateFile), JsonOptions); }
-        catch (JsonException) { throw new InvalidDataException("Barrier session state is unreadable. Recovery is required; it was not silently discarded."); }
+
+        try
+        {
+            var json = File.ReadAllText(_stateFile);
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+
+            // Version 1 uses an envelope. Files written by the foundation release
+            // contained FocusSession directly; migrate those files on first read.
+            if (root.ValueKind == JsonValueKind.Object &&
+                root.TryGetProperty("SchemaVersion", out _))
+            {
+                var state = JsonSerializer.Deserialize<PersistedSessionState>(json, JsonOptions)
+                    ?? throw new InvalidDataException("Barrier session state is empty.");
+                if (state.SchemaVersion != CurrentSchemaVersion)
+                    throw new InvalidDataException(
+                        $"Barrier session data uses unsupported schema version {state.SchemaVersion}. Update or recover Barrier.");
+                ValidateSession(state.Session);
+                return state.Session;
+            }
+
+            var legacySession = JsonSerializer.Deserialize<FocusSession>(json, JsonOptions)
+                ?? throw new InvalidDataException("Barrier session state is empty.");
+            ValidateSession(legacySession);
+            PersistAtomically(legacySession);
+            return legacySession;
+        }
+        catch (JsonException)
+        {
+            throw new InvalidDataException(
+                "Barrier session state is unreadable. Recovery is required; it was not silently discarded.");
+        }
     }
 
     public FocusSession StartStrictSession(
@@ -53,12 +86,27 @@ public sealed class SessionCoordinator
         return completed;
     }
 
+    private static void ValidateSession(FocusSession? session)
+    {
+        if (session is null ||
+            session.Id == Guid.Empty ||
+            session.EndsAtUtc <= session.StartedAtUtc ||
+            session.AllowedApplicationPaths is null ||
+            session.AllowedWebsiteDomains is null ||
+            !Enum.IsDefined(session.Status))
+        {
+            throw new InvalidDataException(
+                "Barrier session state failed validation. Recovery is required; the saved state was not discarded.");
+        }
+    }
+
     private void PersistAtomically(FocusSession session)
     {
         var directory = Path.GetDirectoryName(_stateFile);
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
         var temp = _stateFile + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(session, JsonOptions));
+        var state = new PersistedSessionState(CurrentSchemaVersion, session);
+        File.WriteAllText(temp, JsonSerializer.Serialize(state, JsonOptions));
         File.Move(temp, _stateFile, overwrite: true);
     }
 }
