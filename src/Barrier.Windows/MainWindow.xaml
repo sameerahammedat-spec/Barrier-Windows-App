@@ -1,0 +1,63 @@
+<Window x:Class="Barrier.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Barrier — Focus protection" Height="760" Width="1120"
+        MinHeight="650" MinWidth="960" WindowStartupLocation="CenterScreen"
+        Background="#0B0F15" Foreground="#F3F4F6">
+  <Grid Margin="28">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,24">
+      <StackPanel>
+        <TextBlock Text="BARRIER" FontSize="13" FontWeight="Bold" Foreground="#22C55E"/>
+        <TextBlock Text="Windows focus protection" FontSize="30" FontWeight="SemiBold"/>
+        <TextBlock Text="Configure your allowlists before starting a strict session." Foreground="#9CA3AF" Margin="0,6,0,0"/>
+      </StackPanel>
+      <Border DockPanel.Dock="Right" Background="#17251D" CornerRadius="18" Padding="14,8" VerticalAlignment="Center">
+        <TextBlock Text="STRICT MODE • CONFIGURE FIRST" Foreground="#86EFAC" FontSize="11" FontWeight="Bold"/>
+      </Border>
+    </DockPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,14,0">
+        <Border Background="#151A22" CornerRadius="16" Padding="20" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="1. Allowed applications" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Choose executable files that can be launched during your session." Foreground="#9CA3AF" Margin="0,5,0,12"/>
+            <DockPanel>
+              <Button x:Name="BrowseAppButton" Content="Add application…" Click="BrowseApp_Click" Padding="16,9" Background="#22C55E" Foreground="#07120B" BorderThickness="0" FontWeight="SemiBold"/>
+              <TextBlock x:Name="AppCountText" Text="0 selected" Foreground="#9CA3AF" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </DockPanel>
+            <ListBox x:Name="AppsList" Height="170" Margin="0,12,0,0" Background="#0F141C" Foreground="#E5E7EB" BorderBrush="#293241"/>
+          </StackPanel>
+        </Border>
+        <Border Background="#151A22" CornerRadius="16" Padding="20">
+          <StackPanel>
+            <TextBlock Text="2. Allowed websites" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Enter domains, one per line. Subdomains are included (for example, docs.example.com)." Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,5,0,10"/>
+            <TextBox x:Name="WebsitesBox" AcceptsReturn="True" Height="115" Text="github.com&#10;stackoverflow.com" Background="#0F141C" Foreground="#F3F4F6" BorderBrush="#293241" Padding="10" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Text="Only HTTP/HTTPS URLs matching these domains will be considered allowed by Barrier's domain matcher." Foreground="#9CA3AF" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="14,0,0,0">
+        <Border Background="#151A22" CornerRadius="16" Padding="20" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="3. Strict session" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Choose a duration. Your allowlists will be frozen for this session." Foreground="#9CA3AF" TextWrapping="Wrap" Margin="0,5,0,15"/>
+            <TextBlock Text="Duration (minutes)" Foreground="#D1D5DB" Margin="0,0,0,6"/>
+            <TextBox x:Name="DurationBox" Text="60" Width="130" HorizontalAlignment="Left" Padding="10" Background="#0F141C" Foreground="#F3F4F6" BorderBrush="#293241"/>
+            <Button x:Name="StartButton" Content="Start strict session" Click="StartSession_Click" Margin="0,18,0,0" Padding="16,13" Background="#22C55E" Foreground="#07120B" BorderThickness="0" FontWeight="Bold"/>
+            <TextBlock Text="Starting a session saves a persistent, immutable session snapshot. This initial build does not yet enforce Windows-wide application or account restrictions." Foreground="#FBBF24" TextWrapping="Wrap" FontSize="11" Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Background="#151A22" CornerRadius="16" Padding="20">
+          <StackPanel>
+            <TextBlock Text="Session status" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock x:Name="SessionStatusText" Text="No active session" Foreground="#9CA3AF" Margin="0,10,0,0" TextWrapping="Wrap"/>
+            <Button x:Name="LaunchAllowedButton" Content="Launch selected application…" Click="LaunchAllowed_Click" Margin="0,16,0,0" Padding="12,9" Background="#263241" Foreground="White" BorderThickness="0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>
