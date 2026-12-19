@@ -4,13 +4,16 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Barrier.Windows;
 
 public partial class MainWindow : Window
 {
     private readonly SessionCoordinator _sessions;
+    private readonly DispatcherTimer _sessionTimer;
     private FocusSession? _activeSession;
+    private Guid? _completionNotifiedSessionId;
 
     public MainWindow()
     {
@@ -26,9 +29,12 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            SessionStatusText.Text = "Session state needs recovery: " + ex.Message;
-            StartButton.IsEnabled = false;
+            ShowRecoveryRequired(ex);
         }
+
+        _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _sessionTimer.Tick += SessionTimer_Tick;
+        _sessionTimer.Start();
     }
 
     private void BrowseApp_Click(object sender, RoutedEventArgs e)
@@ -42,8 +48,11 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog() != true) return;
         foreach (var path in dialog.FileNames)
-            if (!AppsList.Items.Cast<string>().Contains(path, StringComparer.OrdinalIgnoreCase))
-                AppsList.Items.Add(path);
+        {
+            var fullPath = Path.GetFullPath(path);
+            if (!AppsList.Items.Cast<string>().Contains(fullPath, StringComparer.OrdinalIgnoreCase))
+                AppsList.Items.Add(fullPath);
+        }
         AppCountText.Text = $"{AppsList.Items.Count} selected";
     }
 
@@ -64,6 +73,7 @@ public partial class MainWindow : Window
             _activeSession = _sessions.StartStrictSession(
                 TimeSpan.FromMinutes(minutes),
                 AppsList.Items.Cast<string>(), domains);
+            _completionNotifiedSessionId = null;
             RenderSession();
         }
         catch (Exception ex)
@@ -92,18 +102,78 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo(selected) { UseShellExecute = true });
     }
 
+    private void SessionTimer_Tick(object? sender, EventArgs e)
+    {
+        try
+        {
+            var previousStatus = _activeSession?.Status;
+            _activeSession = _sessions.RefreshCompletion();
+            RenderSession();
+
+            if (previousStatus == SessionStatus.Active &&
+                _activeSession is { Status: SessionStatus.Completed } completed &&
+                _completionNotifiedSessionId != completed.Id)
+            {
+                _completionNotifiedSessionId = completed.Id;
+                MessageBox.Show(
+                    "Your focus session has finished. You can now update your allowlists and start another session.",
+                    "Session completed", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            _sessionTimer.Stop();
+            ShowRecoveryRequired(ex);
+        }
+    }
+
+    private void ShowRecoveryRequired(Exception exception)
+    {
+        SessionStatusText.Text = "Session state needs recovery: " + exception.Message;
+        SessionCountdownText.Text = "RECOVERY REQUIRED";
+        StartButton.IsEnabled = false;
+        BrowseAppButton.IsEnabled = false;
+        WebsitesBox.IsReadOnly = true;
+        DurationBox.IsReadOnly = true;
+        LaunchAllowedButton.IsEnabled = false;
+    }
+
     private void RenderSession()
     {
-        if (_activeSession is { Status: SessionStatus.Active } session &&
-            session.EndsAtUtc > DateTimeOffset.UtcNow)
+        var isActive = _activeSession is { Status: SessionStatus.Active } session &&
+                       session.EndsAtUtc > DateTimeOffset.UtcNow;
+
+        StartButton.IsEnabled = !isActive;
+        BrowseAppButton.IsEnabled = !isActive;
+        WebsitesBox.IsReadOnly = isActive;
+        DurationBox.IsReadOnly = isActive;
+        LaunchAllowedButton.IsEnabled = isActive;
+
+        if (isActive)
         {
-            SessionStatusText.Text = $"STRICT SESSION ACTIVE\nEnds: {session.EndsAtUtc.ToLocalTime():f}\nApps: {session.AllowedApplicationPaths.Count}\nWebsites: {session.AllowedWebsiteDomains.Count}\n\nThe session configuration is locked in this app.";
-            StartButton.IsEnabled = false;
-            BrowseAppButton.IsEnabled = false;
-            WebsitesBox.IsReadOnly = true;
-            DurationBox.IsReadOnly = true;
+            var remaining = session!.RemainingAt(DateTimeOffset.UtcNow);
+            SessionStatusText.Text =
+                $"STRICT SESSION ACTIVE\nEnds: {session.EndsAtUtc.ToLocalTime():f}\nApps: {session.AllowedApplicationPaths.Count}\nWebsites: {session.AllowedWebsiteDomains.Count}\n\nThe session configuration is locked in this app.";
+            SessionCountdownText.Text =
+                $"Remaining  {remaining:hh\\:mm\\:ss}";
             return;
         }
+
+        if (_activeSession is { Status: SessionStatus.Completed })
+        {
+            SessionStatusText.Text =
+                $"SESSION COMPLETED\nEnded: {_activeSession.EndsAtUtc.ToLocalTime():f}\nYour configuration is available again.";
+            SessionCountdownText.Text = "00:00:00";
+            return;
+        }
+
         SessionStatusText.Text = "No active session";
+        SessionCountdownText.Text = string.Empty;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _sessionTimer.Stop();
+        base.OnClosed(e);
     }
 }
