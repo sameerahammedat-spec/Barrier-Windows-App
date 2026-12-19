@@ -20,7 +20,7 @@
 - [ ] Protect state using restrictive ACLs and integrity checks.
 - [x] Preserve unreadable and unsupported-version state for explicit recovery; do not silently discard it.
 - [ ] Add crash/restart recovery and state-corruption diagnostics.
-- [ ] Add countdown/status refresh and completed-session UX.
+- [x] Add live countdown/status refresh and completed-session UX with persisted completion state.
 
 ## Phase 3 — controlled browser
 
