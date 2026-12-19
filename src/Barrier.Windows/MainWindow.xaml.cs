@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Barrier.Windows.Services;
 
 namespace Barrier.Windows;
 
@@ -35,6 +36,18 @@ public partial class MainWindow : Window
         _sessionTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _sessionTimer.Tick += SessionTimer_Tick;
         _sessionTimer.Start();
+    }
+
+    private void CheckEnforcement_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            EnforcementDiagnosticsText.Text = AppLockerReadinessChecker.CreateReport();
+        }
+        catch (Exception ex)
+        {
+            EnforcementDiagnosticsText.Text = "Diagnostics failed: " + ex.Message;
+        }
     }
 
     private void BrowseApp_Click(object sender, RoutedEventArgs e)
