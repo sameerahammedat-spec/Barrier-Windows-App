@@ -23,8 +23,8 @@ public sealed class SessionCoordinator
         IEnumerable<string> websiteDomains,
         DateTimeOffset? now = null)
     {
-        if (duration < TimeSpan.FromMinutes(1) || duration > TimeSpan.FromDays(7))
-            throw new ArgumentOutOfRangeException(nameof(duration), "Session duration must be between 1 minute and 7 days.");
+        if (duration < TimeSpan.FromMinutes(5) || duration > TimeSpan.FromDays(7))
+            throw new ArgumentOutOfRangeException(nameof(duration), "Session duration must be between 5 minutes and 7 days.");
 
         var existing = Load();
         var start = now ?? DateTimeOffset.UtcNow;
