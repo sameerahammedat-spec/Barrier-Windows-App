@@ -1,3 +1,4 @@
+using Xunit;
 using Barrier.Windows.Core.Policies;
 
 namespace Barrier.Windows.Core.Tests;
