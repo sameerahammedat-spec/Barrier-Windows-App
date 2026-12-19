@@ -156,7 +156,7 @@ public partial class MainWindow : Window
             SessionStatusText.Text =
                 $"STRICT SESSION ACTIVE\nEnds: {session.EndsAtUtc.ToLocalTime():f}\nApps: {session.AllowedApplicationPaths.Count}\nWebsites: {session.AllowedWebsiteDomains.Count}\n\nThe session configuration is locked in this app.";
             SessionCountdownText.Text =
-                $"Remaining  {remaining.ToString(@"hh\\:mm\\:ss")}";
+                $"Remaining  {remaining.ToString(@"hh\:mm\:ss")}";
             return;
         }
 
