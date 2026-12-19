@@ -62,3 +62,14 @@ A WebView2 allowlist alone does not block other installed browsers. OS-level app
 - The UI is not treated as a security boundary.
 - Recovery must remain possible after crashes or corrupt state.
 - Strong enforcement must be explicit and documented, never hidden.
+
+
+## AppLocker readiness diagnostics (read-only milestone)
+
+The WPF application includes an explicit diagnostic action that queries the Application Identity service and the effective AppLocker policy. It also identifies whether the current process is running as a local administrator.
+
+The diagnostic performs queries only. It does not start/stop services, create accounts, write registry values, install a service, or change AppLocker policy.
+
+A current local-administrator account is not treated as a suitable target for a secure allowlist session. AppLocker default rule templates commonly grant Administrators broad executable access, and a local administrator can alter local policy. Barrier must not claim that this configuration blocks the account owner. A dedicated standard account or an appropriately managed device is required for a meaningful enforcement design.
+
+The diagnostic output is informational and is not proof of effective or tamper-resistant enforcement. Physical-device validation and a policy design/rollback review are still required before any enforcement code is introduced.
